@@ -39,16 +39,17 @@ mkdir -p "$LIBS"
 # una build de otra rama con más commits bloqueaba todas las siguientes, con
 # un «package appears to be invalid» que no dice nada. La hora sólo avanza.
 #
-# El nombre visible sigue siendo «1.<commits> (<commit>)», para poder mirar en
-# la cabecera de la aplicación qué build estás usando.
+# El nombre visible es la fecha del commit y el commit, «2026.12.03 (903f3e1)»:
+# también sólo crece (un «1.<commits>» de esta rama podía parecer anterior al
+# de otra copia), y se mira en la cabecera de la aplicación.
 HORA_COMMIT="$(git -C "$RAIZ" log -1 --format=%ct 2>/dev/null || date +%s)"
 VERSION_CODE=$(( (HORA_COMMIT - 1577836800) / 60 ))
-NUMERO="$(git -C "$RAIZ" rev-list --count HEAD 2>/dev/null || echo 1)"
+FECHA="$(date -u -d "@$HORA_COMMIT" +%Y.%m.%d)"
 COMMIT="$(git -C "$RAIZ" rev-parse --short HEAD 2>/dev/null || echo '?')"
 # El propio APK queda modificado en cada build: no cuenta como cambio suelto.
 SUCIO=""
 git -C "$RAIZ" diff --quiet -- . ':(exclude)android/leer-chino.apk' 2>/dev/null || SUCIO="+"
-VERSION_NAME="1.${NUMERO} (${COMMIT}${SUCIO})"
+VERSION_NAME="${FECHA} (${COMMIT}${SUCIO})"
 echo "==> Versión ${VERSION_NAME}, código ${VERSION_CODE}"
 
 # Si algo falla a mitad, el APK anterior sigue en disco y es facilísimo
