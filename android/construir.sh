@@ -31,16 +31,24 @@ mkdir -p "$LIBS"
 [ -f "$LIBS/android.jar" ] || curl -sSL --retry 3 -o "$LIBS/android.jar" "$ANDROID_JAR_URL"
 [ -f "$LIBS/dx.jar" ]      || curl -sSL --retry 3 -o "$LIBS/dx.jar" "$DX_URL"
 
-# La versión sale del propio git, para que no se pueda olvidar subirla: el
-# versionCode es el número de commits (siempre crece, que es lo que Android
-# exige para dejar actualizar) y el nombre lleva el commit, para poder mirar
-# dentro de la aplicación qué build estás usando.
-VERSION_CODE="$(git -C "$RAIZ" rev-list --count HEAD 2>/dev/null || echo 1)"
+# La versión sale del propio git, para que no se pueda olvidar subirla.
+#
+# El versionCode (lo que Android compara para dejar actualizar: nunca deja
+# instalar uno menor que el que ya hay) son los minutos desde 2020 hasta la
+# hora del commit. Antes era el número de commits, y eso puede ir hacia atrás:
+# una build de otra rama con más commits bloqueaba todas las siguientes, con
+# un «package appears to be invalid» que no dice nada. La hora sólo avanza.
+#
+# El nombre visible sigue siendo «1.<commits> (<commit>)», para poder mirar en
+# la cabecera de la aplicación qué build estás usando.
+HORA_COMMIT="$(git -C "$RAIZ" log -1 --format=%ct 2>/dev/null || date +%s)"
+VERSION_CODE=$(( (HORA_COMMIT - 1577836800) / 60 ))
+NUMERO="$(git -C "$RAIZ" rev-list --count HEAD 2>/dev/null || echo 1)"
 COMMIT="$(git -C "$RAIZ" rev-parse --short HEAD 2>/dev/null || echo '?')"
 # El propio APK queda modificado en cada build: no cuenta como cambio suelto.
 SUCIO=""
 git -C "$RAIZ" diff --quiet -- . ':(exclude)android/leer-chino.apk' 2>/dev/null || SUCIO="+"
-VERSION_NAME="1.${VERSION_CODE} (${COMMIT}${SUCIO})"
+VERSION_NAME="1.${NUMERO} (${COMMIT}${SUCIO})"
 echo "==> Versión ${VERSION_NAME}, código ${VERSION_CODE}"
 
 # Si algo falla a mitad, el APK anterior sigue en disco y es facilísimo
