@@ -145,7 +145,7 @@ rm -rf "$TRABAJO"
 # Copia con la versión en el nombre. Los navegadores no sobrescriben las
 # descargas, las renombran («leer-chino (1).apk»), así que un nombre fijo
 # acaba sirviendo para instalar siempre el mismo fichero viejo sin notarlo.
-ETIQUETADO="$AQUI/leer-chino-${VERSION_NAME%% *}.apk"
+ETIQUETADO="$AQUI/leer-chino-${FECHA}-${COMMIT}${SUCIO:+-sucio}.apk"
 rm -f "$AQUI"/leer-chino-*.apk
 cp "$SALIDA" "$ETIQUETADO"
 
