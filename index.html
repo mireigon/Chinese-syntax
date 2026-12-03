@@ -33,6 +33,7 @@
 <nav class="modos" role="tablist" aria-label="Modo">
   <button type="button" class="modo activo" data-modo="analizar" role="tab" aria-selected="true">Analizar</button>
   <button type="button" class="modo" data-modo="tarjetas" role="tab" aria-selected="false">Tarjetas</button>
+  <button type="button" class="modo" data-modo="quiz" role="tab" aria-selected="false">Quiz</button>
 </nav>
 
 <main>
@@ -163,6 +164,43 @@
     <div id="resumen-sesion"></div>
   </section>
  </div>
+
+ <!-- -------------------------------- quiz -------------------------------- -->
+ <div id="modo-quiz" class="oculta">
+
+  <section id="quiz-portada" class="panel">
+    <div class="panel-cabecera">
+      <h2>Quiz</h2>
+      <div class="opciones">
+        <label for="op-quiz-n">preguntas</label>
+        <select id="op-quiz-n" class="campo campo-pequeno">
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+        </select>
+      </div>
+    </div>
+    <div id="quiz-nivel" class="quiz-nivel"></div>
+    <div id="quiz-tipos" class="quiz-tipos"></div>
+  </section>
+
+  <section id="quiz-juego" class="panel oculta">
+    <div class="panel-cabecera">
+      <h2 id="quiz-titulo">Quiz</h2>
+      <div class="opciones">
+        <span id="quiz-progreso" class="contador"></span>
+        <button type="button" id="btn-quiz-terminar" class="boton-plano">Terminar</button>
+      </div>
+    </div>
+    <div id="quiz-pregunta" class="quiz-pregunta"></div>
+    <p id="quiz-pista" class="pista-teclado"></p>
+  </section>
+
+  <section id="quiz-fin" class="panel oculta">
+    <div class="panel-cabecera"><h2>Ronda terminada</h2></div>
+    <div id="quiz-resumen"></div>
+  </section>
+ </div>
 </main>
 
 <!-- diálogos -->
@@ -206,6 +244,8 @@
 <script src="js/notas.js"></script>
 <script src="js/caracteres.js"></script>
 <script src="js/ui-tarjetas.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/ui-quiz.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

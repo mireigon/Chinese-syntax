@@ -598,6 +598,7 @@
   function cambiarModo(modo) {
     $('#modo-analizar').classList.toggle('oculta', modo !== 'analizar');
     $('#modo-tarjetas').classList.toggle('oculta', modo !== 'tarjetas');
+    $('#modo-quiz').classList.toggle('oculta', modo !== 'quiz');
     Array.prototype.forEach.call(document.querySelectorAll('.modo'), function (b) {
       var activo = b.dataset.modo === modo;
       b.classList.toggle('activo', activo);
@@ -606,6 +607,8 @@
     guardar('modo', modo);
     // Al volver a las tarjetas puede haber cambiado el día: se recuentan.
     if (modo === 'tarjetas' && window.UITarjetas) window.UITarjetas.refrescar();
+    // Y al entrar al quiz, lo que hayas estudiado entretanto cambia el nivel.
+    if (modo === 'quiz' && window.UIQuiz) window.UIQuiz.refrescar();
   }
 
   /* -------------------------- tinta electrónica ------------------------- */
@@ -714,7 +717,8 @@
 
     document.addEventListener('click', function (e) {
       if (!e.target.closest) return;
-      if (e.target.closest('#modo-tarjetas') || e.target.closest('.modos')) return;
+      if (e.target.closest('#modo-tarjetas') || e.target.closest('#modo-quiz') ||
+          e.target.closest('.modos')) return;
       if (e.target.closest('.detalle')) return;
       var i = tokenDelEvento(e.target);
       if (i >= 0) {
@@ -796,11 +800,15 @@
     aplicarTinta(tintaInicial());
 
     if (window.UITarjetas && window.UITarjetas.montar()) {
-      cambiarModo(leer('modo') === 'tarjetas' ? 'tarjetas' : 'analizar');
+      if (window.UIQuiz) window.UIQuiz.montar();
+      var modoGuardado = leer('modo');
+      cambiarModo(modoGuardado === 'tarjetas' || modoGuardado === 'quiz' ? modoGuardado : 'analizar');
     } else {
-      // Sin datos de mazos, la pestaña no sirve de nada: se esconde.
-      var pestana = document.querySelector('.modo[data-modo="tarjetas"]');
-      if (pestana) pestana.classList.add('oculta');
+      // Sin datos de mazos, ni las tarjetas ni el quiz sirven: se esconden.
+      ['tarjetas', 'quiz'].forEach(function (m) {
+        var pestana = document.querySelector('.modo[data-modo="' + m + '"]');
+        if (pestana) pestana.classList.add('oculta');
+      });
     }
 
     var guardado = leer('texto');

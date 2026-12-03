@@ -1021,3 +1021,152 @@ body.tinta .chip-zh { min-height: 44px; padding: 8px 12px; }
 body.tinta .chip-zh .zh { font-size: 20px; }
 body.tinta .chip-igual { border-width: 2px; }
 body.tinta .d-rastro-paso { min-height: 44px; padding: 8px; color: #000; }
+
+/* ================================= quiz =================================
+ *
+ * Portada con el nivel y los tipos de ejercicio, la ronda y el resumen. Lo
+ * acertado y lo fallado se distingue por la forma (✓ con borde grueso, ✗ con
+ * borde de trazos y texto tachado), no sólo por el color.
+ */
+
+#modo-quiz { max-width: 900px; margin: 0 auto; }
+#modo-quiz .panel { margin-bottom: 18px; }
+
+.quiz-vacio p { font-size: 14.5px; line-height: 1.6; margin: 0 0 14px; }
+.quiz-aviso { font-size: 13.5px; color: var(--c-negacion); margin: 0 0 12px; }
+
+.quiz-nivel-caja {
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: var(--fondo);
+}
+.quiz-nivel-cab { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.quiz-nivel-num { font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--acento); }
+.quiz-nivel-nombre { font-size: 17px; font-weight: 650; }
+.quiz-nivel-texto, .quiz-nivel-sig, .quiz-historial { font-size: 13.5px; line-height: 1.55; margin: 8px 0 0; color: var(--texto-suave); }
+.quiz-historial { font-variant-numeric: tabular-nums; }
+.quiz-barra { height: 8px; border: 1px solid var(--borde-fuerte); border-radius: 5px; margin-top: 12px; overflow: hidden; }
+.quiz-barra-relleno { height: 100%; background: var(--acento); }
+
+.quiz-empezar { margin: 18px 0 6px; }
+
+.quiz-tipos-titulo {
+  font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--texto-tenue); margin: 22px 0 8px;
+}
+.quiz-tipo {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 0; border-top: 1px solid var(--borde);
+}
+.quiz-tipo-nombre { font-size: 14.5px; font-weight: 600; }
+.quiz-tipo-desc { font-size: 13px; color: var(--texto-suave); margin-top: 2px; }
+.quiz-tipo-cuenta { font-size: 12px; color: var(--texto-tenue); margin-top: 3px; }
+.quiz-tipo-cerrado .quiz-tipo-nombre, .quiz-tipo-cerrado .quiz-tipo-desc { color: var(--texto-tenue); }
+.quiz-tipo .boton-plano { flex-shrink: 0; min-height: 40px; }
+
+/* --- la pregunta --- */
+
+.quiz-consigna {
+  font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--texto-tenue); text-align: center;
+}
+.quiz-enunciado {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 6px; margin: 14px 0 18px;
+}
+.quiz-han-grande { font-family: var(--fuente-han); font-size: 72px; line-height: 1.15; }
+.quiz-es-grande { font-size: 21px; font-weight: 600; line-height: 1.35; max-width: 32em; }
+.quiz-en { font-size: 14px; font-style: italic; color: var(--texto-suave); }
+.quiz-py-grande { font-size: 24px; color: var(--acento); }
+
+.quiz-frase { justify-content: center; }
+.quiz-frase .dg-han { font-size: 24px; }
+.quiz-hueco-caja {
+  display: inline-block; min-width: 1.6em; padding: 0 6px;
+  border-bottom: 2px solid var(--texto); text-align: center;
+}
+.quiz-pista-hueco { font-weight: 650; color: var(--acento); font-size: 13px; }
+
+.quiz-opciones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.quiz-opciones-largas { grid-template-columns: 1fr; }
+.quiz-opcion {
+  font: inherit; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 60px; padding: 10px 14px;
+  border: 1px solid var(--borde-fuerte); border-radius: 10px;
+  background: var(--fondo-panel); color: var(--texto);
+  -webkit-tap-highlight-color: transparent;
+}
+.quiz-opcion:hover:not([disabled]) { border-color: var(--acento); }
+.quiz-opcion[disabled] { cursor: default; }
+.quiz-tecla { font-size: 11px; color: var(--texto-tenue); font-variant-numeric: tabular-nums; min-width: 1em; }
+.quiz-opcion-texto { font-size: 15px; line-height: 1.4; }
+.quiz-opcion-han { justify-content: center; }
+.quiz-opcion-han .quiz-opcion-texto { font-size: 34px; line-height: 1.2; }
+.quiz-opcion-py .quiz-opcion-texto { font-size: 21px; }
+
+.quiz-correcta { border: 3px solid var(--c-objeto) !important; }
+.quiz-correcta .quiz-tecla::before { content: "✓ "; font-size: 15px; color: var(--c-objeto); }
+.quiz-fallada { border: 2px dashed var(--c-negacion) !important; }
+.quiz-fallada .quiz-opcion-texto { text-decoration: line-through; }
+.quiz-fallada .quiz-tecla::before { content: "✗ "; font-size: 15px; color: var(--c-negacion); }
+
+/* --- ordenar --- */
+
+.quiz-orden-respuesta, .quiz-orden-piezas {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  min-height: 74px; padding: 10px; border-radius: 10px;
+}
+.quiz-orden-respuesta { border: 2px solid var(--borde-fuerte); margin-bottom: 12px; align-items: center; }
+.quiz-orden-respuesta.quiz-fallada { border-style: dashed; }
+.quiz-orden-vacio { color: var(--texto-tenue); font-size: 13.5px; font-style: italic; }
+.quiz-pieza {
+  font: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 52px; min-height: 52px; padding: 6px 10px;
+  border: 1px solid var(--borde-fuerte); border-radius: 8px;
+  background: var(--fondo-panel); color: var(--texto);
+  -webkit-tap-highlight-color: transparent;
+}
+.quiz-pieza .dg-han { font-size: 24px; }
+.quiz-pieza[disabled] { cursor: default; }
+
+/* --- tras responder --- */
+
+.quiz-veredicto { text-align: center; font-size: 17px; font-weight: 700; margin-top: 16px; }
+.quiz-veredicto-bien { color: var(--c-objeto); }
+.quiz-veredicto-mal { color: var(--c-negacion); }
+.quiz-seguir { margin-top: 10px; }
+.quiz-repaso { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--borde); }
+.quiz-repaso-cab { display: flex; align-items: center; gap: 16px; }
+.quiz-repaso-han { font-family: var(--fuente-han); font-size: 46px; line-height: 1.1; }
+.quiz-repaso-datos .f-es { font-size: 16px; }
+
+.quiz-nota { font-size: 32px; font-weight: 700; text-align: center; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+.quiz-nota-texto { text-align: center; color: var(--texto-suave); font-size: 14px; margin: 0 0 8px; }
+
+@media (max-width: 480px) {
+  .quiz-han-grande { font-size: 60px; }
+  .quiz-opcion-han .quiz-opcion-texto { font-size: 30px; }
+}
+
+/* --- quiz en tinta electrónica --- */
+body.tinta .quiz-opcion { border: 2px solid #000; min-height: 68px; }
+body.tinta .quiz-opcion-texto { font-size: 17px; }
+body.tinta .quiz-opcion-han .quiz-opcion-texto { font-size: 38px; }
+body.tinta .quiz-correcta { border: 5px solid #000 !important; }
+body.tinta .quiz-fallada { border: 3px dashed #000 !important; }
+body.tinta .quiz-correcta .quiz-tecla::before,
+body.tinta .quiz-fallada .quiz-tecla::before { color: #000; font-size: 19px; }
+body.tinta .quiz-veredicto-bien, body.tinta .quiz-veredicto-mal { color: #000; }
+body.tinta .quiz-pieza { border: 2px solid #000; min-height: 60px; }
+body.tinta .quiz-orden-respuesta { border: 2px solid #000; }
+body.tinta .quiz-orden-respuesta.quiz-fallada { border: 3px dashed #000; }
+body.tinta .quiz-barra { border: 2px solid #000; height: 12px; }
+body.tinta .quiz-barra-relleno { background: #000; }
+body.tinta .quiz-nivel-caja { border: 2px solid #000; }
+body.tinta .quiz-tipo { border-top: 1px solid #000; }
+body.tinta .quiz-pista-hueco { color: #000; text-decoration: underline; }
+body.tinta .quiz-py-grande { color: #000; }
+body.tinta .quiz-aviso { color: #000; font-weight: 600; }

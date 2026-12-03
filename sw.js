@@ -6,7 +6,7 @@
  * arranca mucho más rápido: el diccionario no vuelve a descargarse nunca.
  *
  * Al cambiar la versión se descarta la caché anterior entera. */
-var VERSION = 'leerchino-v5';
+var VERSION = 'leerchino-v6';
 
 var ESENCIALES = [
   './',
@@ -32,6 +32,8 @@ var ESENCIALES = [
   './js/ui.js',
   './js/tarjetas.js',
   './js/ui-tarjetas.js',
+  './js/quiz.js',
+  './js/ui-quiz.js',
   './data/mazos.js',
   './data/hanzi.js',
   './data/confusables.js',

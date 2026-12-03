@@ -235,6 +235,78 @@ async function ejecutar(pw) {
   await page.waitForTimeout(280);
   comprobar('el espacio destapa', !(await estado()).tapada);
 
+  /* ------------------------------- quiz ------------------------------- */
+
+  // Se estudian 40 palabras para llegar al nivel 2. La sesión de tarjetas
+  // sigue a medias por detrás: las teclas del quiz no pueden calificarla.
+  await page.evaluate(function () {
+    window.Tarjetas.vocabulario().slice(0, 40).forEach(function (w) {
+      window.Tarjetas.responder(w, 2); window.Tarjetas.responder(w, 2);
+    });
+  });
+  var tarjetasAntes = await page.evaluate(function () { return localStorage.getItem('leerchino.tarjetas'); });
+  await page.tap('.modo[data-modo="quiz"]');
+  await page.waitForTimeout(300);
+  var portada = await page.evaluate(function () {
+    return {
+      nivel: (document.querySelector('.quiz-nivel-num') || {}).textContent,
+      abiertos: document.querySelectorAll('.quiz-tipo:not(.quiz-tipo-cerrado)').length,
+      cerrados: document.querySelectorAll('.quiz-tipo-cerrado').length
+    };
+  });
+  comprobar('la portada del quiz enseña el nivel según lo que sabes',
+    portada.nivel === 'Nivel 2 de 5' && portada.abiertos === 4 && portada.cerrados === 2,
+    JSON.stringify(portada));
+
+  await page.tap('.quiz-empezar .boton');
+  await page.waitForTimeout(300);
+  function pregunta() {
+    return page.evaluate(function () {
+      return {
+        progreso: document.querySelector('#quiz-progreso').textContent,
+        opciones: document.querySelectorAll('.quiz-opcion').length,
+        piezas: document.querySelectorAll('.quiz-pieza').length,
+        respondida: !!document.querySelector('.quiz-veredicto'),
+        correcta: document.querySelectorAll('.quiz-correcta').length,
+        bloqueadas: document.querySelectorAll('.quiz-opcion[disabled]').length
+      };
+    });
+  }
+  var p1 = await pregunta();
+  comprobar('la ronda empieza con una pregunta de cuatro opciones',
+    p1.progreso.indexOf('1 de ') === 0 && p1.opciones === 4 && !p1.respondida, JSON.stringify(p1));
+
+  await page.keyboard.press('2');
+  await page.waitForTimeout(200);
+  var p2 = await pregunta();
+  comprobar('responder marca la buena y bloquea las opciones',
+    p2.respondida && p2.correcta === 1 && p2.bloqueadas === 4, JSON.stringify(p2));
+
+  var visible = await page.evaluate(function () {
+    var b = document.querySelector('.quiz-seguir .boton');
+    var r = b && b.getBoundingClientRect();
+    return !!r && r.bottom <= window.innerHeight;
+  });
+  comprobar('el botón de seguir queda a la vista sin desplazarse', visible);
+
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(200);
+  var p3 = await pregunta();
+  comprobar('Intro pasa a la siguiente pregunta', p3.progreso.indexOf('2 de ') === 0 && !p3.respondida,
+    JSON.stringify(p3));
+
+  comprobar('las teclas del quiz no califican tarjetas',
+    (await page.evaluate(function () { return localStorage.getItem('leerchino.tarjetas'); })) === tarjetasAntes);
+
+  await page.tap('#btn-quiz-terminar');
+  await page.waitForTimeout(200);
+  var fin = await page.evaluate(function () {
+    return { visible: !document.querySelector('#quiz-fin').classList.contains('oculta'),
+             nota: (document.querySelector('.quiz-nota') || {}).textContent };
+  });
+  comprobar('terminar enseña el resumen de lo respondido',
+    fin.visible && /^[01] de 1 a la primera$/.test(fin.nota || ''), JSON.stringify(fin));
+
   comprobar('no hay errores de JavaScript', errores.length === 0, errores.join(' | '));
   await browser.close();
 }

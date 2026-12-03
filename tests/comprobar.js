@@ -18,10 +18,11 @@ var ctx = {
 ctx.window = ctx;
 vm.createContext(ctx);
 ['data/lexicon-core.js', 'data/chars.js', 'data/es-lexicon.js', 'data/meta.js',
- 'data/mazos.js',
+ 'data/mazos.js', 'data/hanzi.js', 'data/confusables.js',
  'js/lexico.js', 'js/glosa.js', 'js/pinyin.js', 'js/segmentador.js', 'js/etiquetas.js',
  'js/patrones.js', 'js/construcciones.js', 'js/construcciones-2.js',
- 'js/construcciones-3.js', 'js/analisis.js', 'js/traduccion.js', 'js/tarjetas.js'
+ 'js/construcciones-3.js', 'js/analisis.js', 'js/traduccion.js', 'js/tarjetas.js',
+ 'js/hanzi.js', 'js/quiz.js'
 ].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), ctx, { filename: f });
 });
@@ -242,6 +243,111 @@ comprobar('reiniciar borra el progreso', (function () {
   ctx.Tarjetas.reiniciar(['水']);
   return ctx.Tarjetas.datosDe('水') === null;
 })());
+
+/* ----------------------------- quiz ----------------------------- */
+
+(function () {
+  var Q = ctx.Quiz, T = ctx.Tarjetas, I = Q._interno;
+  // Azar repetible: las comprobaciones no pueden depender de la suerte.
+  var semilla = 12345;
+  Q._azar(function () { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648; });
+  Q.iniciar();
+
+  comprobar('las marcas de tono van en su vocal',
+    I.marcar('hao', 3) === 'hǎo' && I.marcar('liu', 2) === 'liú' && I.marcar('gou', 4) === 'gòu' &&
+    I.marcar('lü', 4) === 'lǜ' && I.marcar('xue', 2) === 'xué' && I.marcar('de', 5) === 'de',
+    [I.marcar('hao', 3), I.marcar('liu', 2), I.marcar('gou', 4), I.marcar('lü', 4), I.marcar('xue', 2)].join(' '));
+  var var每 = I.variantesDeTono(['měi']);
+  comprobar('las variantes de tono de měi son los otros tres tonos',
+    var每.slice().sort().join(' ') === 'mèi méi mēi', var每.join(' '));
+  comprobar('las opciones no delatan la forma del carácter',
+    I.limpiarSignificado('tierra, suelo (土+也)') === 'tierra, suelo' &&
+    !/[㐀-鿿]/.test(I.limpiarSignificado(T.ficha('的').es)),
+    I.limpiarSignificado(T.ficha('的').es));
+  comprobar('dos glosas que comparten acepción se detectan',
+    I.seSolapan('sol / día', 'cielo, día') && I.seSolapan('cada', 'cada vez') &&
+    !I.seSolapan('bueno, bien', 'yo') && !I.seSolapan('diez', 'de nuevo, también'));
+
+  var voc = T.vocabulario();
+  function estudiar(n) {
+    T.reiniciar();
+    voc.slice(0, n).forEach(function (w, i) { T.responder(w, 2); if (i % 2) T.responder(w, 2); });
+  }
+
+  estudiar(3);
+  comprobar('sin cuatro palabras sabidas no hay quiz', Q.ronda({ cuantas: 10 }).preguntas.length === 0);
+
+  estudiar(10);
+  var abiertos = Q.estado().tipos.filter(function (t) { return t.abierto; }).map(function (t) { return t.id; });
+  comprobar('en el nivel 1 sólo están abiertos los de reconocer',
+    Q.estado().nivel.numero === 1 && abiertos.join(',') === 'significado,hanzi', abiertos.join(','));
+  estudiar(100);
+  comprobar('con cien palabras se llega al nivel 3 y se abre ordenar',
+    Q.estado().nivel.numero === 3 && Q.estado().tipos.some(function (t) { return t.id === 'ordenar' && t.abierto; }));
+
+  // Toda pregunta tiene una sola respuesta posible y sale del vocabulario
+  // estudiado, en todos los niveles.
+  var problemas = [], total = 0, tipos = {};
+  function sig(w) { var f = T.ficha(w); return I.limpiarSignificado(f && f.es) || ''; }
+  [10, 40, 100, 250, 600].forEach(function (n) {
+    estudiar(n);
+    var estudiadas = {};
+    T.estudiadas().forEach(function (d) { estudiadas[d.palabra] = true; });
+    for (var r = 0; r < 12; r++) {
+      Q.ronda({ cuantas: 10 }).preguntas.forEach(function (q) {
+        total++; tipos[q.tipo] = 1;
+        if (!estudiadas[q.palabra]) problemas.push('pregunta sobre una palabra no estudiada: ' + q.palabra);
+        if (q.tipo === 'ordenar') {
+          var piezas = q.enunciado.piezas.map(function (p) { return p.t; });
+          if (piezas.join('') === q.solucion) problemas.push('ordenar que ya viene ordenada: ' + q.solucion);
+          return;
+        }
+        var textos = q.opciones.map(function (o) { return o.texto; });
+        if (textos.length !== 4 || new Set(textos).size !== 4) problemas.push(q.tipo + ' con opciones repetidas: ' + textos);
+        if (!(q.correcta >= 0 && q.correcta < 4)) problemas.push(q.tipo + ' sin respuesta buena');
+        if (q.tipo === 'significado') {
+          if (/[㐀-鿿]/.test(textos.join(''))) problemas.push('significado con hanzi: ' + textos);
+          textos.forEach(function (t, i) {
+            if (i !== q.correcta && I.seSolapan(t, textos[q.correcta])) problemas.push('significados solapados: ' + textos);
+          });
+        } else if (q.tipo === 'hanzi' || q.tipo === 'parecidos' || (q.tipo === 'hueco' && q.pistaTipo === 'significado')) {
+          textos.forEach(function (t, i) {
+            if (i !== q.correcta && sig(t) && I.seSolapan(sig(t), sig(q.palabra))) problemas.push(q.tipo + ' ambiguo: ' + q.palabra + ' / ' + t);
+          });
+        }
+      });
+    }
+  });
+  comprobar('las preguntas del quiz tienen una sola respuesta posible', problemas.length === 0,
+    problemas.slice(0, 5).join(' | '));
+  comprobar('salen los seis tipos de ejercicio', Object.keys(tipos).length === 6, Object.keys(tipos).join(','));
+
+  // Responder: se apunta, no toca las tarjetas, y lo fallado sale más.
+  estudiar(60);
+  var antes = JSON.stringify(T.datosDe(voc[5]));
+  var q = Q.ronda({ cuantas: 1, tipo: 'significado' }).preguntas[0];
+  Q.responder(q, (q.correcta + 1) % 4);
+  comprobar('el quiz no toca la planificación de las tarjetas',
+    JSON.stringify(T.datosDe(voc[5])) === antes);
+  var otra = Q.refuerzo(q);
+  comprobar('lo fallado vuelve preguntado de otra manera',
+    otra && otra.palabra === q.palabra && otra.tipo !== q.tipo);
+  var veces = 0, rondas = 40;
+  for (var k = 0; k < rondas; k++) {
+    Q.ronda({ cuantas: 10 }).preguntas.forEach(function (x) { if (x.palabra === q.palabra) veces++; });
+  }
+  // Con 60 palabras y rondas de 10, una cualquiera sale en ~1 de cada 6.
+  comprobar('una palabra fallada en el quiz sale más a menudo', veces > rondas / 6 * 1.5,
+    'salió en ' + veces + ' de ' + rondas + ' rondas');
+
+  estudiar(250);
+  var ord = Q.ronda({ cuantas: 3, tipo: 'ordenar' }).preguntas[0];
+  comprobar('ordenar se corrige comparando la frase entera',
+    ord && Q.esCorrecta(ord, [ord.solucion]) &&
+    !Q.esCorrecta(ord, ord.enunciado.piezas.map(function (p) { return p.t; })));
+  T.reiniciar();
+  Q._azar(null);
+})();
 
 /* --------------------------- resumen --------------------------- */
 

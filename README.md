@@ -10,7 +10,7 @@ un mensaje, la etiqueta de un bote. No hace falta instalar nada ni conectarse a
 ningún servidor: es HTML, CSS y JavaScript sin dependencias, y el diccionario
 viaja dentro de la propia página.
 
-## Las dos pestañas
+## Las tres pestañas
 
 **Analizar** es lo descrito más abajo: pegas un texto y se desmonta.
 
@@ -40,6 +40,43 @@ que fallar los reinicia.
 
 El progreso se guarda en el propio dispositivo, sin cuenta ni conexión. Cada
 mazo se puede reiniciar por separado.
+
+**Quiz** son ejercicios hechos con **las palabras que ya has empezado en las
+tarjetas**, y sólo con ellas. No hay un banco de preguntas fijo: cada ronda se
+fabrica en el momento con tu vocabulario, las frases de ejemplo de los mazos
+(que vienen desglosadas palabra a palabra) y los datos de los caracteres.
+
+| Ejercicio | Qué se ve | Qué eliges | Desde |
+| --- | --- | --- | --- |
+| ¿Qué significa? | una palabra en chino | su significado, entre cuatro | nivel 1 |
+| ¿Cómo se escribe? | el significado, en español y en inglés | los hanzi | nivel 1 |
+| ¿Cómo se pronuncia? | una palabra en chino | su pinyin; desde el nivel 3, entre opciones que sólo cambian el tono | nivel 2 |
+| Frase con hueco | una frase a la que le falta una palabra, con una pista | la palabra que falta | nivel 2 |
+| Ordenar la frase | las palabras de una frase, desordenadas | el orden, tocándolas una a una | nivel 3 |
+| No confundir | pinyin y significado | el carácter, entre otros que se le parecen (每 毒 母 海) | nivel 4 |
+
+La dificultad **crece con lo que sabes**, en dos escalas:
+
+- **El nivel**, por cuántas palabras conoces (acertadas en las tarjetas y sin
+  volver a fallar): 4 para empezar, 30 para el nivel 2, 80 para el 3, 200 para
+  el 4 y 400 para el 5. Cada nivel abre ejercicios, alarga las frases, quita
+  las ayudas (pinyin y significado) que llevan debajo las palabras que ya
+  sabes, y elige opciones falsas más parecidas a la buena: de la misma
+  categoría gramatical, con el mismo sonido salvo el tono, o con la misma
+  forma. La pista del hueco pasa de ser el significado a ser el sonido.
+- **Cada palabra**, por lo asentada que está: una recién aprendida sale en
+  ejercicios de reconocer; una que ya aguanta semanas entre repasos, en los de
+  producir (hueco, tono, ordenar).
+
+Las palabras que tocan repaso hoy, las que fallas en las tarjetas y las que
+fallas en el quiz salen más a menudo. Lo que fallas en una ronda vuelve al
+final de esa misma ronda, preguntado de otra manera. Toda pregunta tiene una
+sola respuesta posible: las opciones falsas nunca comparten significado con la
+buena (天 «día» y 日 «día» no salen juntas), ni sonido cuando la pista es el
+sonido.
+
+El quiz lleva sus propias cuentas y **no cambia cuándo vuelven las tarjetas**:
+el calendario de repasos sólo lo mueven las tarjetas.
 
 ### Cambiar o ampliar los mazos
 
@@ -222,11 +259,14 @@ js/construcciones*.js las cincuenta construcciones, con sus explicaciones
 js/analisis.js        oraciones, cláusulas y papeles sintácticos
 js/traduccion.js      traducción estructural alineada y puente con la API
 js/ejemplos.js        textos de muestra
-js/ficha.js           la ficha de una palabra, compartida por las dos pestañas
+js/ficha.js           la ficha de una palabra, compartida por analizador y tarjetas
 js/hanzi.js           estructura, origen y parentesco de cada carácter
+js/caracteres.js      el bloque de cada carácter (piezas, sonido, parecidos, nota)
 js/notas.js           notas propias por carácter
 js/tarjetas.js        repetición espaciada: qué toca estudiar y cuándo vuelve
 js/ui-tarjetas.js     interfaz de los mazos y del estudio
+js/quiz.js            quiz: niveles, ejercicios y opciones falsas, sin DOM
+js/ui-quiz.js         interfaz del quiz
 js/ui.js              interfaz, resaltado cruzado y modo tinta electrónica
 sw.js                 service worker: deja la aplicación instalada y sin conexión
 manifest.webmanifest  metadatos para instalarla como aplicación

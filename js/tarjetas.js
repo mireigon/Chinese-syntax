@@ -254,6 +254,30 @@ window.Tarjetas = (function () {
     return { facilidad: e[0], intervalo: e[1], repeticiones: e[2], vence: e[3], fallos: e[4] || 0 };
   }
 
+  /** Todas las palabras que ya has empezado a estudiar, con su estado. Las
+   *  tarjetas de lectura (textos enteros) no cuentan: no son vocabulario. */
+  function estudiadas() {
+    return Object.keys(estado).filter(function (w) {
+      var f = datos.fichas[w];
+      return f && f.tipo !== 'texto';
+    }).map(function (w) {
+      var d = datosDe(w);
+      d.palabra = w;
+      return d;
+    });
+  }
+
+  /** Todo el vocabulario de los mazos, en el orden de los mazos: primero los
+   *  de frecuencia, así que de más frecuente a menos. */
+  function listaVocabulario() {
+    var vistos = {};
+    return vocabulario.filter(function (w) {
+      var f = datos.fichas[w];
+      if (!f || f.tipo === 'texto' || vistos[w]) return false;
+      return (vistos[w] = true);
+    });
+  }
+
   /** Borra el progreso de un mazo (o de todo si no se pasa nada). */
   function reiniciar(palabras) {
     (palabras || vocabulario).forEach(function (w) { delete estado[w]; });
@@ -270,6 +294,8 @@ window.Tarjetas = (function () {
     previsiones: previsiones,
     totales: totales,
     datosDe: datosDe,
+    estudiadas: estudiadas,
+    vocabulario: listaVocabulario,
     construccionesDe: construccionesDe,
     reiniciar: reiniciar,
     hoy: hoy,

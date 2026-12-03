@@ -432,6 +432,9 @@ window.UITarjetas = (function () {
 
   function alPulsarTecla(e) {
     if (!sesion || el.vistaEstudio.classList.contains('oculta')) return;
+    // Con otra pestaña delante, una sesión a medias no debe recibir teclas.
+    var modo = $('#modo-tarjetas');
+    if (modo && modo.classList.contains('oculta')) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
